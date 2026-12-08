@@ -1197,7 +1197,6 @@
         <div class="note-field clinic-note-field"><label for="noteClinicA">Poliklinik A Blok</label><div class="clinic-note-stack"><div class="person-select-line clinic-select-line"><select id="noteClinicA" data-note="clinicA" data-role-note="clinicA"></select></div><span class="assistant-note-display-line clinic-note-display-line hidden" data-clinic-note-display="clinicANote"><span class="assistant-note-text" data-clinic-note-text="clinicANote"></span><button type="button" class="assistant-note-delete screen-only" data-clinic-note-delete="clinicANote" aria-label="Poliklinik A notunu sil" title="Notu sil">×</button></span><input class="assistant-note-input screen-only hidden clinic-note-input" data-note="clinicANote" data-clinic-note-input="clinicANote" value="" placeholder="Not ekle…" aria-label="Poliklinik A notu"></div></div>
         <div class="note-field clinic-note-field"><label>Nakil</label><div class="clinic-note-stack"><div class="person-select-line clinic-select-line"><div class="multi-picker room-note-picker" data-room-note-picker="transfer" aria-label="Nakil odaları"></div></div><span class="assistant-note-display-line clinic-note-display-line hidden" data-clinic-note-display="transferNote"><span class="assistant-note-text" data-clinic-note-text="transferNote"></span><button type="button" class="assistant-note-delete screen-only" data-clinic-note-delete="transferNote" aria-label="Nakil notunu sil" title="Notu sil">×</button></span><input class="assistant-note-input screen-only hidden clinic-note-input" data-note="transferNote" data-clinic-note-input="transferNote" value="" placeholder="Not ekle…" aria-label="Nakil notu"></div></div>
         <div class="note-field clinic-note-field"><label>Göğüs cerrahisi</label><div class="clinic-note-stack"><div class="person-select-line clinic-select-line"><div class="multi-picker room-note-picker" data-room-note-picker="thoracic" aria-label="Göğüs cerrahisi odaları"></div></div><span class="assistant-note-display-line clinic-note-display-line hidden" data-clinic-note-display="thoracicNote"><span class="assistant-note-text" data-clinic-note-text="thoracicNote"></span><button type="button" class="assistant-note-delete screen-only" data-clinic-note-delete="thoracicNote" aria-label="Göğüs cerrahisi notunu sil" title="Notu sil">×</button></span><input class="assistant-note-input screen-only hidden clinic-note-input" data-note="thoracicNote" data-clinic-note-input="thoracicNote" value="" placeholder="Not ekle…" aria-label="Göğüs cerrahisi notu"></div></div>
-        <div class="note-field clinic-note-field"><label>A Blok Destek</label><div class="clinic-note-stack"><div class="person-select-line clinic-select-line"><div class="multi-picker duty-multi-picker" data-multi-picker="blockASupport" data-role-filter="all" aria-label="A Blok destek personeli"></div></div><span class="assistant-note-display-line clinic-note-display-line hidden" data-clinic-note-display="blockASupportNote"><span class="assistant-note-text" data-clinic-note-text="blockASupportNote"></span><button type="button" class="assistant-note-delete screen-only" data-clinic-note-delete="blockASupportNote" aria-label="A Blok Destek notunu sil" title="Notu sil">×</button></span><input class="assistant-note-input screen-only hidden clinic-note-input" data-note="blockASupportNote" data-clinic-note-input="blockASupportNote" value="" placeholder="Not ekle…" aria-label="A Blok Destek notu"></div></div>
 
       </div>
     </section>
@@ -1213,7 +1212,7 @@
     </section>
 
 
-    <div class="print-footer"><span id="saveStatus" class="save-state">Değişiklikler bu tarayıcıda saklanır.</span><span>Ameliyathane çizelgesi · <span id="appVersionLabel">sürüm 2026.12.03-1 · </span><span id="footerDate">22.10.2026</span></span></div>
+    <div class="print-footer"><span id="saveStatus" class="save-state">Değişiklikler bu tarayıcıda saklanır.</span><span>Ameliyathane çizelgesi · <span id="appVersionLabel">sürüm 2026.12.08-1 · </span><span id="footerDate">22.10.2026</span></span></div>
   </main>
 </div>
 
@@ -1368,7 +1367,7 @@
   // ('ameliyathanePlanlamaPaperV3') bütün bilgisayarlarda aynı olmalıdır.
   // Değişirse cihazlar ortak listeyi göremez. GitHub testleri bunu denetler.
   // ======================================================================
-  const APP_VERSION='2026.12.03-1';
+  const APP_VERSION='2026.12.08-1';
   // Merkezi bulut senkronizasyonu: açılışta daima bulut önceliklidir.
   const CLOUD_URL='https://wfyehlqmdvykjlhkjtbv.supabase.co';
   const CLOUD_PUBLIC_KEY='sb_publishable_9GJtnP6WBGra_G02kj3HSQ_juVopNJM';
@@ -1820,6 +1819,13 @@
     data.dailyRoomLayouts[currentPlanKey]=roomLayoutSnapshot(data.rooms);
   }
   // Migration for existing files: create date-specific personnel snapshots without altering old assignments.
+  // A Blok Destek alanı kaldırıldı: kayıtlı tüm günlerden bu alanın verisini bir kez temizle.
+  (function removeBlockASupportOnce(){
+    data.settings=data.settings||{};
+    if(data.settings.blockASupportRemovedV1)return;
+    Object.values(data.dailyNotes||{}).forEach(n=>{if(n&&typeof n==='object'){delete n.blockASupport;delete n.blockASupportNote;}});
+    data.settings.blockASupportRemovedV1=true;
+  })();
   (function initializeDailyStaffArchives(){
     ensureDailyStaffArchive();
     // Tek seferlik onarım: 30.11.2026 ve sonrasındaki kayıtlar eski sürümde genel listeden üretiliyordu;
@@ -1857,10 +1863,10 @@
       ['nextAssistant','Nöbet ertesi asistan'],['nextExpert','Nöbet ertesi uzman'],
       ['leaveAssistant','İzinli asistan'],['leaveExpert','İzinli uzman'],
       ['clinicC','Poliklinik C Blok'],['clinicA','Poliklinik A Blok'],
-      ['mr','MR'],['blockASupport','A Blok Destek']
+      ['mr','MR']
     ];
     groups.forEach(([key,label])=>{
-      if(key==='mr'||key==='blockASupport'){
+      if(key==='mr'){
         if(normalizePersonList(n[key]).includes(name)&&!(exclude.kind==='note'&&exclude.key===key)&&!(exclude.kind==='picker'&&exclude.field===key))found.push(label);
       }else if(noteHasPerson(n[key],name)&&!(exclude.kind==='note'&&exclude.key===key)&&!(exclude.kind==='picker'&&exclude.field===key))found.push(label);
     });
@@ -1870,7 +1876,7 @@
     const places=dailyDutyLocations(name,exclude);
     return places.length?places.join(' / '):'';
   }
-  function isRestrictedDutyField(field){return ['nextAssistant','nextExpert','leaveAssistant','leaveExpert','clinicA','clinicC','mr','blockASupport'].includes(field)}
+  function isRestrictedDutyField(field){return ['nextAssistant','nextExpert','leaveAssistant','leaveExpert','clinicA','clinicC','mr'].includes(field)}
   function staffOptions(role,selected,allowBlank=true,extraNames=[],exclude={}){
     let items;
     if(role==='all')items=staffByRole('all');
@@ -1984,7 +1990,6 @@
       if(textContainsPerson(n[key],name)&&!(exclude.kind==='note'&&exclude.key===key))locations.push(label);
     });
     if(normalizePersonList(n.mr).includes(name)&&!(exclude.kind==='note'&&exclude.key==='mr')&&!(exclude.kind==='picker'&&exclude.field==='mr'))locations.push('MR');
-    if(normalizePersonList(n.blockASupport).includes(name)&&!(exclude.kind==='note'&&exclude.key==='blockASupport')&&!(exclude.kind==='picker'&&exclude.field==='blockASupport'))locations.push('A Blok Destek');
     const date=$('planDate').value||today(),block=$('blockSelect').value;
     data.events.forEach(e=>{
       if(e.date===date&&e.block===block&&textContainsPerson(e.name,name)&&!(exclude.kind==='event'&&exclude.id===e.id))
@@ -2023,7 +2028,6 @@
         if(notes.clinicA===p.name)labels.push('Poliklinik A Blok');
         if(notes.clinicC===p.name)labels.push('Poliklinik C Blok');
         if(normalizePersonList(notes.mr).includes(p.name))labels.push('MR');
-        if(normalizePersonList(notes.blockASupport).includes(p.name))labels.push('A Blok Destek');
         const statusPrefix=labels.map(label=>`<span class="staff-summary-status ${label==='Nöbet ertesici'?'print-only-duty':''}">${esc(label)}</span>`).join('');
         // Nöbet ertesici rotasyonundaki kişi yalnızca MR alanında yer alıyorsa MR etiketi gösterilir; ayrıca kullanım tiki gösterilmez.
         const onlyMRForDutyRotator=p.rotation==='Nöbet ertesici'&&usageLocations.length===1&&usageLocations[0]==='MR';
