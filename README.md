@@ -12,6 +12,8 @@ Bütün bilgisayarlar aynı **Supabase** kaydını kullanır. Bir bilgisayarda y
 2. Adres çubuğunun sağındaki **"Yükle"** simgesine (ekranlı bir ok) tıklayın. Simge görünmüyorsa: menü (⋮) → **Yayınla, kaydet ve paylaş → Sayfayı uygulama olarak yükle** (Edge'de: **Uygulamalar → Bu siteyi uygulama olarak yükle**).
 3. Uygulama Başlat menüsüne / masaüstüne kendi penceresiyle eklenir.
 
+**Telefonda yazdırma:** Ana ekrana eklenen uygulamada telefon yazdırma penceresini açmazsa **Yazdır / PDF** düğmesi A4 çıktıyı PDF olarak hazırlar; **Paylaş / Yazdır** ile telefonun menüsünden yazdırabilir ya da PDF'i kaydedip gönderebilirsiniz.
+
 Güncellemeler kendiliğinden gelir: uygulama her açılışta internet varsa en yeni sürümü yükler. Sürüm numarası sayfanın en altında yazar.
 
 ## Değişiklik yapma
@@ -42,5 +44,6 @@ python tests/sync_test.py
 | `index.html` | Uygulamanın tamamı (ekran, yazdırma, Supabase eşitlemesi) |
 | `manifest.webmanifest`, `icons/` | Bilgisayara uygulama olarak yükleme bilgileri ve simgeler |
 | `sw.js` | Hızlı ve çevrimdışı açılış için önbellek. Supabase isteklerine dokunmaz |
+| `mobile-print.js`, `vendor/` | Telefonda yazdırma: tam ekran uygulamada yazdırma penceresi açılamazsa A4 çıktıyı PDF yapıp paylaş menüsünü açar (html2canvas, jsPDF) |
 | `tests/` | Senkron sözleşmesi ve iki bilgisayarlı eşitleme testi |
 | `.github/workflows/pages.yml` | Testleri çalıştırıp geçerse GitHub Pages'e yayınlayan akış |

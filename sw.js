@@ -4,8 +4,8 @@
   - Uygulama dosyaları için "önce ağ" kullanır: internet varken her açılışta en güncel sürüm gelir,
     eski sürümün bir bilgisayarda takılı kalması engellenir. İnternet yoksa son kopya açılır.
 */
-const CACHE = 'gunlukliste-shell-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'gunlukliste-shell-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './mobile-print.js', './vendor/html2canvas-1.4.1.min.js', './vendor/jspdf-2.5.2.umd.min.js', './icons/icon-192.png', './icons/icon-512.png'];
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@';
 
 self.addEventListener('install', (event) => {

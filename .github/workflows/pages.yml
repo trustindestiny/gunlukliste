@@ -49,8 +49,8 @@ jobs:
       - name: Yayın klasörünü hazırla
         run: |
           mkdir -p _site
-          cp index.html manifest.webmanifest sw.js _site/
-          cp -r icons _site/
+          cp index.html manifest.webmanifest sw.js mobile-print.js _site/
+          cp -r icons vendor _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

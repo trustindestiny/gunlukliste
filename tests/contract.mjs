@@ -36,7 +36,8 @@ must(scripts.length > 0, 'Sayfada satır içi betik bulunamadı.');
 scripts.forEach((code, i) => { try { new vm.Script(code, { filename: `inline-script-${i + 1}.js` }); } catch (e) { errors.push(`Betik ${i + 1} sözdizimi hatası: ${e.message}`); } });
 
 // 4) PWA dosyaları
-for (const f of ['manifest.webmanifest', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png']) {
+must(html.includes('<script src="mobile-print.js"></script>'), 'Telefonda yazdırma betiği (mobile-print.js) sayfaya eklenmemiş.');
+for (const f of ['manifest.webmanifest', 'sw.js', 'mobile-print.js', 'vendor/html2canvas-1.4.1.min.js', 'vendor/jspdf-2.5.2.umd.min.js', 'icons/icon-192.png', 'icons/icon-512.png']) {
   try { readFileSync(new URL(`../${f}`, import.meta.url)); } catch { errors.push(`Eksik dosya: ${f}`); }
 }
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
