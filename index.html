@@ -1212,7 +1212,7 @@
     </section>
 
 
-    <div class="print-footer"><span id="saveStatus" class="save-state">Değişiklikler bu tarayıcıda saklanır.</span><span>Ameliyathane çizelgesi · <span id="appVersionLabel">sürüm 2026.12.10-1 · </span><span id="footerDate">22.10.2026</span></span></div>
+    <div class="print-footer"><span id="saveStatus" class="save-state">Değişiklikler bu tarayıcıda saklanır.</span><span>Ameliyathane çizelgesi · <span id="appVersionLabel">sürüm 2026.12.31-1 · </span><span id="footerDate">22.10.2026</span></span></div>
   </main>
 </div>
 
@@ -1239,6 +1239,11 @@
   const EXPERT_ROLES=['Uzman hekim','Poliklinikçi uzman hekim'];
   const isExpertRole=role=>EXPERT_ROLES.includes(role);
   const rotationsForRole=role=>isExpertRole(role)?EXPERT_ROTATIONS:ASSISTANT_ROTATIONS;
+  // Asistan rotasyonlarının 1 Ocak 2027'den itibaren görünen adları. Yalnızca ekran/çıktı metnidir;
+  // kayıtlardaki değer değişmez, böylece geçmiş günler eski adlarıyla görünmeye devam eder.
+  const ASSISTANT_ROTATION_LABELS_FROM='2027-01-01';
+  const ASSISTANT_ROTATION_LABELS={'Göğüs Cer.':'MR / Göğüs Cer.','Girişimsel-Anjiyo-MR':'Girişimsel-Anjiyo-Dış Anestezi'};
+  const rotationLabel=(role,value,date)=>(!isExpertRole(role)&&String(date||'')>=ASSISTANT_ROTATION_LABELS_FROM&&ASSISTANT_ROTATION_LABELS[value])||value||'';
   // Görsel gruplar sabit kalır; her satırın açılır menüsünden yalnızca tek bir oda seçilir.
   const ROOM_GROUPS=[
     {label:'1–2–3',rooms:['1','2','3'],defaultRoom:'1'},
@@ -1367,7 +1372,7 @@
   // ('ameliyathanePlanlamaPaperV3') bütün bilgisayarlarda aynı olmalıdır.
   // Değişirse cihazlar ortak listeyi göremez. GitHub testleri bunu denetler.
   // ======================================================================
-  const APP_VERSION='2026.12.10-1';
+  const APP_VERSION='2026.12.31-1';
   // Merkezi bulut senkronizasyonu: açılışta daima bulut önceliklidir.
   const CLOUD_URL='https://wfyehlqmdvykjlhkjtbv.supabase.co';
   const CLOUD_PUBLIC_KEY='sb_publishable_9GJtnP6WBGra_G02kj3HSQ_juVopNJM';
@@ -2035,7 +2040,7 @@
         const prefix=(labels.length?statusPrefix:'')+((used&&p.rotation==='Nöbet ertesici')?usageTick:(!labels.length?usageTick:''));
         const status=labels.join(' · ');
         // Personelin rotasyon bilgisi, isimden ayrı sütunda eski görünümündeki gibi gösterilir.
-        const rotation=`<span class="staff-summary-rotation">${esc(p.rotation||'')}</span>`;
+        const rotation=`<span class="staff-summary-rotation">${esc(rotationLabel(role,p.rotation,$('planDate').value||today()))}</span>`;
         return `<span class="staff-summary-person ${used?'is-used':''}" title="${esc(status||(used?'Çizelgede kullanılıyor':'Henüz çizelgeye eklenmedi'))}"><span class="staff-summary-prefix">${prefix}</span><span class="staff-summary-name">${esc(p.name)}</span>${rotation}</span>`;
       }).join(''):'<span class="attendance-empty">Personel listesinde hekim yok.</span>';
     });
@@ -2324,7 +2329,7 @@
   }
   function rotationOptionsMarkup(role,value=''){
     const options=rotationsForRole(role);
-    return `<option value=""></option>${options.map(r=>`<option value="${esc(r)}" ${r===value?'selected':''}>${esc(r)}</option>`).join('')}`;
+    return `<option value=""></option>${options.map(r=>`<option value="${esc(r)}" ${r===value?'selected':''}>${esc(rotationLabel(role,r,staffEditDate()))}</option>`).join('')}`;
   }
   function rotationSelectMarkup(id,value='',isNew=false,role='Asistan'){
     const field=isNew?'id="newPersonRotation"':'data-person-rotation="'+esc(id)+'"';
